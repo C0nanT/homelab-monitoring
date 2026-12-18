@@ -38,6 +38,11 @@ chmod 600 /tmp/id_tunel
 # o keepalive do próprio ssh (ServerAlive*), e o autossh reabre a conexão.
 # GATETIME=0: tenta de novo mesmo se a 1ª conexão falhar (PC sem rede ao ligar).
 export AUTOSSH_GATETIME=0
+# Caps the wait between retries at 3 min (default 10), so the tunnel returns
+# soon after the VPS is reachable again. Not lower than that: autossh only
+# backs off for attempts shorter than a tenth of this value, and it must stay
+# above ConnectTimeout (15s).
+export AUTOSSH_POLL=180
 
 echo "tunel: conectando em $USUARIO@$TUNEL_HOST:$PORTA (encaminha 8082, 9100 e 3100)"
 # - ExitOnForwardFailure: se um encaminhamento falhar, o ssh sai (e o autossh

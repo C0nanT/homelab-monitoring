@@ -246,7 +246,8 @@ PC off) and reach Grafana through the tunnel (`tunel:3100`, data source
   `Error`, a path, an IP, `msg="acme`). The text is literal, quotes and `\`
   included (it goes between backticks in the query: a single backtick in the
   text breaks the search). Leave it empty to see everything.
-- **Error lines**: lines per interval coming from stderr or
+- **Error lines**: lines per interval coming from stderr (except JSON lines at
+  `INFO` level, such as gunicorn's) or
   with `error` in the text.
 - **Responses by status class**: 2xx, 3xx,
   4xx and 5xx of the site, counted from the access log (useful to cross-check
@@ -315,8 +316,8 @@ message text).
 | GHCR token expiring (VPS) | the token of `docker login ghcr.io` on the VPS (`ghcr_token_expira_timestamp_seconds`, read from GitHub by the deploy cron) has exactly **30, 20, 10, 7, 5, 3, 2, 1 or 0** whole days left: one message per day value, never repeated, no "resolved" (contact point `telegram-sem-resolvido`, route `aviso=dias`). A renewed token moves the date, so nothing fires | 0 |
 
 The stopped-cron threshold is `deploy_parado_min` (default 30 min), in the
-`limites` block (thresholds) of `regras.yml`. If the whole VPS collection stops,
-"VPS collection stopped" and "Deploy cron stopped" may fire together (accepted).
+`limites` block (thresholds) of `regras.yml`. While the `node` job is down,
+"Deploy cron stopped" stays quiet: "VPS collection stopped" already reports it.
 
 To see the two deploy alerts actually fire (force a failure on the VPS,
 receive it on Telegram and watch it resolve), follow the

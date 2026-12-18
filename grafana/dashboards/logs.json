@@ -81,7 +81,7 @@
       "id": 1,
       "type": "timeseries",
       "title": "Error lines",
-      "description": "Lines per interval that came from stderr or carry 'error' in the stdout text (on the edge, without the socket-proxy noise).",
+      "description": "Lines per interval that came from stderr (except JSON lines at INFO level) or carry 'error' in the stdout text (on the edge, without the socket-proxy noise).",
       "datasource": {
         "type": "loki",
         "uid": "loki"
@@ -123,7 +123,7 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "sum(count_over_time({projeto=\"$site\",servico!=\"socket-proxy\",stream=\"stderr\"} [$__auto]))",
+          "expr": "sum(count_over_time({projeto=\"$site\",servico!=\"socket-proxy\",stream=\"stderr\"} != `\"level\": \"INFO\"` [$__auto]))",
           "queryType": "range",
           "legendFormat": "stderr"
         },
