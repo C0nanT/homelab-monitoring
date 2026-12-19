@@ -340,9 +340,8 @@ groups:
         # second part of the query returns 99999 and the alert fires all the
         # same. The 5m wait absorbs boot of the homelab: the tunnel to the VPS
         # is not up yet, the series is absent and 99999 would fire a false
-        # alarm. With the whole VPS collection stopped, this one and "VPS
-        # collection stopped" may fire together (accepted): this one only
-        # looks at the age of the last data point.
+        # alarm. With the node job down, this one stays quiet ("and on() up"):
+        # "VPS collection stopped" already reports that problem.
         condition: C
         for: 5m
         noDataState: OK
@@ -358,8 +357,10 @@ groups:
               refId: A
               instant: true
               expr: >-
-                (time() - max(deploy_rodada_timestamp_seconds{job="node"})) / 60
-                or absent(deploy_rodada_timestamp_seconds{job="node"}) * 99999
+                (
+                  (time() - max(deploy_rodada_timestamp_seconds{job="node"})) / 60
+                  or absent(deploy_rodada_timestamp_seconds{job="node"}) * 99999
+                ) and on() (up{job="node"} == 1)
           - refId: B
             datasourceUid: __expr__
             model:
